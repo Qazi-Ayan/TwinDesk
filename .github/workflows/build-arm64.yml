@@ -50,7 +50,7 @@ jobs:
         working-directory: linux
         env:
           TWINDESK_HELPERS_PREBUILT: '1'
-        run: npx electron-builder --linux deb --arm64 --publish never
+        run: npx electron-builder --linux deb --arm64 --publish never -c.extraMetadata.homepage="https://github.com/InukaAsith/TwinDesk" -c.extraMetadata.author="TwinDesk <noreply@github.com>" -c.linux.maintainer="TwinDesk <noreply@github.com>"
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
