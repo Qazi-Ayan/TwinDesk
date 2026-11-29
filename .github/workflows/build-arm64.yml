@@ -1,0 +1,60 @@
+name: Build TwinDesk ARM64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Use ubuntu-22.04-arm instead if your Android chroot is Ubuntu 22.04 or Debian 12
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            dpkg \
+            fakeroot \
+            libx11-dev \
+            libxi-dev \
+            libxtst-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxfixes-dev \
+            libglib2.0-dev \
+            libpam0g-dev
+
+      - name: Install Rust (for tdfast helper)
+        run: |
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Build Linux helper
+        run: sh linux-helper/build.sh
+
+      - name: Install npm dependencies
+        working-directory: linux
+        run: npm install
+
+      - name: Build ARM64 .deb package
+        working-directory: linux
+        env:
+          TWINDESK_HELPERS_PREBUILT: '1'
+        run: npx electron-builder --linux deb --arm64 --publish never
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TwinDesk-ARM64-Deb
+          path: linux/dist/*.deb
+          if-no-files-found: error
