@@ -117,7 +117,7 @@ async function main() {
 
   console.log('Packaging…');
   await builder.build({
-    targets: builder.Platform.LINUX.createTarget(['AppImage', 'deb'], builder.Arch.x64),
+    targets: builder.Platform.LINUX.createTarget(['deb'], builder.Arch.arm64),
     projectDir: LIN,
     config: {
       appId: 'org.macshare.linux',
